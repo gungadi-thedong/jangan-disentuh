@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import Pagination from "./Pagination";
 import { useEffect, useState } from "react";
 
 type Review = {
@@ -21,6 +22,8 @@ export default function ProductPage() {
 
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10; // show 10 per page
 
   // Base URL for backend static files (images). Prefer environment var in production.
   const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
@@ -52,6 +55,10 @@ export default function ProductPage() {
     return categoryMatch && searchMatch;
   });
 
+  // pagination
+  const totalPages = Math.max(1, Math.ceil(filteredReviews.length / PAGE_SIZE));
+  const pagedReviews = filteredReviews.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
   // 🔹 Navigate to article
   const goToArticle = (id: number) => {
     router.push(`/article?id=${id}`);
@@ -76,8 +83,8 @@ export default function ProductPage() {
 
       {/* Product Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {filteredReviews.length > 0 ? (
-          filteredReviews.map((review) => (
+        {pagedReviews.length > 0 ? (
+          pagedReviews.map((review) => (
             <article
               key={review.id_review}
               onClick={() => goToArticle(review.id_review)}
@@ -126,6 +133,10 @@ export default function ProductPage() {
             Produk tidak ditemukan.
           </p>
         )}
+      </div>
+      {/* Pagination controls */}
+      <div className="mt-6 flex justify-center">
+        <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={(p) => setCurrentPage(p)} />
       </div>
     </section>
   );

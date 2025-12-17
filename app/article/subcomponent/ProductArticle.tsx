@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-export default function ProductArticle({ reviewId }: { reviewId: string }) {
+export default function ProductArticle({ reviewId }: { reviewId: string | number }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const id = searchParams.get("id");

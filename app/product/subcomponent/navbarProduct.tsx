@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
 
 export default function Navbar() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  const [user, setUser] = useState<any | null>(null);
 
   const [categories, setCategories] = useState<string[]>(["All"]);
   const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
@@ -27,6 +28,11 @@ export default function Navbar() {
       .catch((err) => {
         console.error("Failed to load categories:", err);
       });
+    // fetch session info using relative URL so proxy rewrite applies
+    fetch(`/api/session`, { credentials: 'include' })
+      .then((r) => r.json())
+      .then((d) => { if (d && d.data) setUser(d.data); })
+      .catch(() => {});
   }, []);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -109,15 +115,27 @@ export default function Navbar() {
         </Link>
       </div>
 
-      {/* Tombol Login */}
-        <div className="flex justify-center pr-5">
-      <Link
-        href="/login"
-        className="bg-white text-black px-10 py-1 rounded-full hover:bg-black hover:text-white transition-colors duration-300"
-      >
-        Login
-      </Link>
-    </div>
+      {/* Login area */}
+      <div className="flex items-center pr-5">
+        {!user ? (
+          <Link
+            href="/login"
+            className="bg-white text-black px-10 py-1 rounded-full hover:bg-black hover:text-white transition-colors duration-300"
+          >
+            Login
+          </Link>
+        ) : (
+          <div className="flex items-center gap-2">
+            <div className="w-10 h-10 rounded-full bg-[#1b1b1b] flex items-center justify-center text-white text-sm font-bold">
+              {user.username.substring(0, 2).toUpperCase()}
+            </div>
+            <div className={`px-3 py-1 rounded-full text-xs font-bold ${user.permission === 'penulis' ? 'bg-blue-500 text-white' : user.permission === 'user' ? 'bg-gray-500 text-white' : 'bg-red-500 text-white'}`}>
+              {(user.permission || 'user').toUpperCase()}
+            </div>
+            <button onClick={async () => { await fetch(`/api/logout`, { method: 'POST', credentials: 'include' }); setUser(null); router.push('/'); }} className="bg-white text-black px-4 py-1 rounded-full text-sm font-semibold hover:bg-gray-200 transition-colors duration-300">Logout</button>
+          </div>
+        )}
+      </div>
     </nav>
   );
 }

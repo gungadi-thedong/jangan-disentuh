@@ -3,15 +3,44 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Username:", username, "Password:", password);
+    try {
+      // Use a relative URL so Next's rewrites/proxy (in dev) will forward to the Laravel backend.
+      // This avoids cross-origin cookie/CORS problems during local development.
+      const res = await fetch(`/api/login`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      let data: any = null;
+      try {
+        data = await res.json();
+      } catch (e) {
+        // non-json response
+        console.warn('login: response not JSON', e);
+      }
+
+      if (res.ok && data && data.success) {
+        // redirect to home
+        router.push('/');
+      } else {
+        console.error('login failed', { status: res.status, data });
+        alert((data && data.message) || `Login failed (status ${res.status})`);
+      }
+    } catch (err) {
+      console.error('fetch error for /api/login', err);
+      alert('Login error: network or server not reachable (see console)');
+    }
   };
 
   return (
