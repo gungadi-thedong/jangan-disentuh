@@ -46,6 +46,22 @@ export default function ProductArticle({ reviewId }: { reviewId: string }) {
 
       <h1 className="text-3xl md:text-5xl font-bold mb-4">{review.judul}</h1>
 
+      {/* Read-only stars sized like h2/h3 (smaller than product cards) */}
+      <div className="flex items-center mb-6 pointer-events-none" aria-hidden>
+        {(() => {
+          const rating = Number(review.rating || 0);
+          return [1, 2, 3, 4, 5].map((i) => (
+            <span
+              key={i}
+              className={`text-2xl mr-1 ${i <= rating ? "text-yellow-400" : "text-gray-500"}`}
+            >
+              ★
+            </span>
+          ));
+        })()}
+        <span className="sr-only">{`${review.rating || 0} dari 5 bintang`}</span>
+      </div>
+
       <p className="text-gray-300 mb-10">{review.paragraf_buka}</p>
 
       {review.gambar_1 && (

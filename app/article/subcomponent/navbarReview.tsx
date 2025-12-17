@@ -24,7 +24,9 @@ export default function Navbar() {
         <Link href="/product" className="hover:text-gray-500">
           Product
         </Link>
-
+        <Link href="/Author" className="hover:text-gray-500">
+          editor
+        </Link>
         <Link href="/AboutSection" className="hover:text-gray-500">
           About
         </Link>

@@ -13,18 +13,18 @@ export default function Navbar() {
 
       {/* Menu */}
       <div className=" w-full justify-center flex gap-15 font-bold text-base">
-        <Link href="/" className="hover:text-gray-500">
+        {/* <Link href="/" className="hover:text-gray-500">
           Home
-        </Link>
+        </Link> */}
         <Link href="/product" className="hover:text-gray-500">
-          Product
+          REview produk
         </Link>
-        <Link href="/article" className="hover:text-gray-500">
-          Review
+        <Link href="/Author" className="hover:text-gray-500">
+          Editor REview
         </Link>
-        <Link href="/AboutSection" className="hover:text-gray-500">
+        {/* <Link href="/AboutSection" className="hover:text-gray-500">
           About
-        </Link>
+        </Link> */}
       </div>
 
       {/* Tombol login */}

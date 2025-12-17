@@ -52,26 +52,26 @@ export default function ReviewSection() {
 
   return (
     <section className="bg-[#0b1623] text-white min-h-screen px-8 py-20">
-      <button
+      {/* <button
         onClick={() => router.back()}
         className="mb-6 text-gray-300 hover:text-white"
       >
         ← Back
-      </button>
+      </button> */}
 
-      <h1 className="text-3xl font-bold mb-4">{review.judul}</h1>
+      <p className="text-gray-400 mb-6">{review.paragraf_jelaskan}</p>
 
-      <p className="text-gray-400 mb-6">{review.paragraf_buka}</p>
+      <p className="text-gray-400 mb-6">{review.paragraf_tutup}</p>
 
-      {review.gambar_1 && (
+      {review.gambar_2 && (
         <img
-          src={review.gambar_1}
+          src={review.gambar_2}
           alt={review.judul}
           className="mb-6 rounded-lg"
         />
       )}
 
-      <p className="text-gray-300">{review.paragraf_jelaskan}</p>
+      {/* <p className="text-gray-300">{review.paragraf_jelaskan}</p> */}
     </section>
   );
 }

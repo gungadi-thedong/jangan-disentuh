@@ -4,20 +4,30 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect } from "react";
 
 export default function Navbar() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const categories = [
-    "All",
-    "Motherboard",
-    "Handphone",
-    "Laptop",
-    "GPU",
-    "Processor",
-  ];
+  const [categories, setCategories] = useState<string[]>(["All"]);
+  const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
+  useEffect(() => {
+    // fetch categories from backend
+    fetch(`${API_BASE}/api/categories`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.data) {
+          const names = data.data.map((c: any) => c.name);
+          setCategories(["All", ...names]);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load categories:", err);
+      });
+  }, []);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newSearch = e.target.value.trim();
@@ -94,6 +104,9 @@ export default function Navbar() {
             </div>
           )}
         </div>
+        <Link href="/Author" className="hover:text-gray-500">
+          Editor REview
+        </Link>
       </div>
 
       {/* Tombol Login */}

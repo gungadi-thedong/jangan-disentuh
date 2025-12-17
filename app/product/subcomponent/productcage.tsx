@@ -9,6 +9,7 @@ type Review = {
   paragraf_buka: string;
   gambar_1: string;
   kategori?: string;
+  rating?: number;
 };
 
 export default function ProductPage() {
@@ -21,9 +22,12 @@ export default function ProductPage() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Base URL for backend static files (images). Prefer environment var in production.
+  const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
   // 🔹 Fetch all reviews (Laravel API)
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/reviews")
+    fetch(`${API_BASE}/api/reviews`)
       .then((res) => res.json())
       .then((data) => {
         setReviews(data.data);
@@ -82,7 +86,12 @@ export default function ProductPage() {
             >
               <div className="aspect-video bg-gray-700">
                 <img
-                  src={review.gambar_1}
+                  src={
+                    // If API returned a full URL or absolute path, use it; otherwise build URL to backend public/gambar
+                    review.gambar_1 && (review.gambar_1.startsWith("http") || review.gambar_1.startsWith("/"))
+                      ? review.gambar_1
+                      : `${API_BASE}/gambar/${review.gambar_1}`
+                  }
                   alt={review.judul}
                   className="w-full h-full object-cover"
                   onError={(e) => (e.currentTarget.src = "/Kang Riview.png")}
@@ -90,6 +99,21 @@ export default function ProductPage() {
               </div>
 
               <div className="p-6">
+                {/* Read-only stars (determined by DB rating) - non-interactive */}
+                <div className="flex items-center mb-3 pointer-events-none" aria-hidden>
+                  {(() => {
+                    const rating = Number((review as any).rating || 0);
+                    return [1, 2, 3, 4, 5].map((i) => (
+                      <span
+                        key={i}
+                        className={`text-xl mr-1 ${i <= rating ? "text-yellow-400" : "text-gray-500"}`}
+                      >
+                        ★
+                      </span>
+                    ));
+                  })()}
+                </div>
+
                 <h3 className="text-xl font-bold mb-2">{review.judul}</h3>
                 <p className="text-gray-400 text-sm">
                   {review.paragraf_buka.slice(0, 120)}...

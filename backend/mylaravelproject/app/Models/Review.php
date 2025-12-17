@@ -19,5 +19,6 @@ class Review extends Model
         'paragraf_jelaskan',
         'paragraf_tutup',
         'gambar_2',
+        'rating',
     ];
 }
