@@ -49,6 +49,9 @@ export default function Navbar() {
 
       {/* Menu */}
       <div className=" w-full justify-center flex gap-15 font-bold text-base">
+        <Link href="/" className="hover:text-gray-400 transition-colors">
+          Home
+        </Link>
         <Link href="/product" className="hover:text-gray-500">
           REview produk
         </Link>
